@@ -10,6 +10,8 @@ var cronSpec = client.CronSpec{
 	Jobs: []client.CronJob{
 		{
 			ID:          "cron:calendar:caldav-sync",
+			Name:        "sync-calendars",
+			Tags:        []string{"sync"},
 			Path:        "/api/sync",
 			Method:      "POST",
 			Schedule:    "*/30 * * * *",
@@ -25,6 +27,8 @@ var cronSpec = client.CronSpec{
 		},
 		{
 			ID:          "cron:calendar:reminders",
+			Name:        "check-reminders",
+			Tags:        []string{"reminders"},
 			Path:        "/api/reminders/check",
 			Method:      "POST",
 			Schedule:    "* * * * *",
