@@ -3,6 +3,8 @@ package calendar
 import (
 	"testing"
 	"time"
+
+	"github.com/oklog/ulid/v2"
 )
 
 func TestParseNaturalDate_Keywords(t *testing.T) {
@@ -66,9 +68,10 @@ func TestParseNaturalDate_Relative(t *testing.T) {
 	}
 }
 
-func TestNewEventID(t *testing.T) {
+// A record ID is a ULID.
+func TestNewEventID_IsAULID(t *testing.T) {
 	id := newEventID()
-	if id == "" || len(id) != 32 {
-		t.Errorf("expected 32 char hex id, got %d chars: %s", len(id), id)
+	if _, err := ulid.ParseStrict(id); err != nil {
+		t.Errorf("record id %q is not a ULID: %v", id, err)
 	}
 }
