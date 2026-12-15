@@ -2,14 +2,13 @@ package calendar
 
 import (
 	"context"
-	"crypto/rand"
 	"database/sql"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
 
 	"github.com/localitas/localitas-go"
+	"github.com/oklog/ulid/v2"
 	"github.com/teambition/rrule-go"
 )
 
@@ -736,17 +735,9 @@ func (s *Store) MarkReminderNotified(ctx context.Context, id string) error {
 }
 
 func newEventID() string {
-	var b [16]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		return fmt.Sprintf("%d", time.Now().UTC().UnixNano())
-	}
-	return hex.EncodeToString(b[:])
+	return ulid.Make().String()
 }
 
 func newEventUID() string {
-	var b [16]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		return fmt.Sprintf("%d@localitas", time.Now().UTC().UnixNano())
-	}
-	return hex.EncodeToString(b[:]) + "@localitas"
+	return ulid.Make().String() + "@localitas"
 }

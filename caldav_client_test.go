@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/oklog/ulid/v2"
 )
 
 func TestParseICS(t *testing.T) {
@@ -215,16 +217,17 @@ func TestGenerateICS_Roundtrip(t *testing.T) {
 	}
 }
 
-func TestNewEventUID(t *testing.T) {
+// An iCalendar UID is a ULID at localitas, and two are never the same.
+func TestNewEventUID_IsAULIDAtLocalitas(t *testing.T) {
 	uid := newEventUID()
-	if !strings.HasSuffix(uid, "@localitas") {
-		t.Errorf("UID should end with @localitas, got %s", uid)
+	id, ok := strings.CutSuffix(uid, "@localitas")
+	if !ok {
+		t.Fatalf("UID should end with @localitas, got %s", uid)
 	}
-	if len(uid) < 20 {
-		t.Errorf("UID too short: %s", uid)
+	if _, err := ulid.ParseStrict(id); err != nil {
+		t.Errorf("UID %q is not a ULID at localitas: %v", uid, err)
 	}
-	uid2 := newEventUID()
-	if uid == uid2 {
+	if uid == newEventUID() {
 		t.Error("two UIDs should be unique")
 	}
 }
